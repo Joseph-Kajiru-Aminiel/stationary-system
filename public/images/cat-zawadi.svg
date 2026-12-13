@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFF4E0"/>
+  <ellipse cx="200" cy="328" rx="112" ry="18" fill="#E5D3B3" opacity="0.55"/>
+  <!-- Gift box base -->
+  <rect x="108" y="164" width="184" height="148" rx="14" fill="#1E40AF"/>
+  <!-- Gift box lid -->
+  <rect x="96" y="132" width="208" height="42" rx="10" fill="#1E3A8A"/>
+  <!-- Gold ribbon vertical & horizontal -->
+  <rect x="186" y="132" width="28" height="180" fill="#F59E0B"/>
+  <rect x="108" y="220" width="184" height="22" fill="#F59E0B"/>
+  <!-- Ribbon bow -->
+  <path d="M200 132 C172 95, 134 102, 148 128 C158 136, 184 134, 200 132 Z" fill="#F59E0B"/>
+  <path d="M200 132 C228 95, 266 102, 252 128 C242 136, 216 134, 200 132 Z" fill="#F59E0B"/>
+  <circle cx="200" cy="130" r="10" fill="#D97706"/>
+</svg>

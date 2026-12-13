@@ -1,0 +1,46 @@
+@extends('admin.layout')
+@section('title','Usimamizi wa Stoo')
+@section('content')
+<x-page-header title="Stoo na Hisa" eyebrow="Msimamizi: {{ auth()->user()->name }}"><button type="button" onclick="document.getElementById('stockAdjustment').scrollIntoView()" class="rounded-[10px] bg-blue-700 px-4 py-3 text-sm font-bold text-white">Rekebisha Stoo</button></x-page-header>
+<div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <x-stat-card label="Jumla ya bidhaa" :value="number_format($stats['products'])" icon="▣" tone="blue"/>
+    <x-stat-card label="Thamani ya stoo" :value="number_format($stats['value'],0,'.',',').' TZS'" icon="Tsh" tone="green"/>
+    <x-stat-card label="Bidhaa zinazoisha" :value="number_format($stats['low'])" icon="!" tone="orange"/>
+    <x-stat-card label="Bidhaa zimeisha" :value="number_format($stats['out'])" icon="×" tone="red"/>
+    <x-stat-card label="Hazihamishi stoo siku 60+" :value="number_format($stats['slow'])" icon="↓" tone="orange"/>
+    <x-stat-card label="Manunuzi yanayosubiri" :value="number_format($stats['pendingPurchases'])" icon="▤" tone="blue"/>
+</div>
+<section class="mt-6 rounded-[12px] border border-orange-200 bg-orange-50 p-5 dark:border-orange-900/50 dark:bg-orange-950/20">
+    <div class="flex items-center justify-between"><div><p class="font-display font-bold text-orange-950 dark:text-orange-100">Zinahitaji Kuagizwa</p><p class="mt-1 text-sm text-orange-800 dark:text-orange-300">{{ $lowStock->count() }} bidhaa zimefikia kiwango cha tahadhari.</p></div><button type="button" class="rounded-[10px] bg-orange-600 px-4 py-2 text-sm font-bold text-white">Tengeneza Order</button></div>
+    <div class="mt-4 overflow-x-auto"><table class="w-full min-w-[720px] text-left text-sm"><thead><tr class="border-b border-orange-200 text-orange-900 dark:border-orange-900"><th class="py-2">Bidhaa</th><th>Stoo</th><th>Kiwango cha tahadhari</th><th>Inapendekezwa kuagiza</th><th>Kitendo</th></tr></thead><tbody>@forelse($lowStock as $product)<tr class="border-b border-orange-100 last:border-0 dark:border-orange-900/30"><td class="py-3 font-bold">{{ $product->name }}</td><td class="text-red-700">{{ $product->stock }}</td><td>{{ $product->low_stock_alert }}</td><td>{{ max(12,$product->low_stock_alert*2-$product->stock) }}</td><td><button type="button" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-orange-700 dark:bg-slate-900">Agiza</button></td></tr>@empty<tr><td colspan="5" class="py-6 text-center text-orange-800">Hakuna bidhaa zinazohitaji kuagizwa.</td></tr>@endforelse</tbody></table></div>
+</section>
+<div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
+    <x-quick-action href="#stockAdjustment" icon="+" tone="blue">Pokea Bidhaa</x-quick-action>
+    <x-quick-action href="#stockAdjustment" icon="−" tone="orange" style="background:#D97706;color:white">Rekebisha Stoo</x-quick-action>
+    <x-quick-action :href="route('admin.bidhaa.create')" icon="+ " tone="slate">Ongeza Bidhaa</x-quick-action>
+    <x-quick-action href="#stockAdjustment" icon="▦" tone="slate">Scan Barcode</x-quick-action>
+    <x-quick-action href="#stockAdjustment" icon="✓" tone="green">Hesabu ya Stoo</x-quick-action>
+    <x-quick-action href="#movementHistory" icon="▧" tone="slate">Chapisha Barcode</x-quick-action>
+</div>
+<section id="stockAdjustment" class="mt-6 rounded-[12px] border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <h2 class="font-display font-bold">Rekodi mabadiliko ya stoo</h2>
+    <form method="POST" action="{{ route('stock.adjustments.store') }}" class="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-5">@csrf
+        <label class="text-sm font-semibold xl:col-span-2">Bidhaa<select name="product_id" required class="mt-1 h-11 w-full rounded-[10px] border-slate-200 dark:border-slate-700 dark:bg-slate-950"><option value="">Chagua bidhaa</option>@foreach($products as $product)<option value="{{ $product->id }}">{{ $product->name }} — stoo {{ $product->stock }}</option>@endforeach</select></label>
+        <label class="text-sm font-semibold">Idadi<input name="quantity" type="number" required class="mt-1 h-11 w-full rounded-[10px] border-slate-200 dark:border-slate-700 dark:bg-slate-950" placeholder="+ au -"></label>
+        <label class="text-sm font-semibold">Aina<select name="type" required class="mt-1 h-11 w-full rounded-[10px] border-slate-200 dark:border-slate-700 dark:bg-slate-950"><option value="purchase">Manunuzi</option><option value="adjustment">Marekebisho</option><option value="damage">Imeharibika</option><option value="return">Imerejeshwa</option></select></label>
+        <label class="text-sm font-semibold xl:col-span-2">Sababu<input name="reason" required maxlength="255" class="mt-1 h-11 w-full rounded-[10px] border-slate-200 dark:border-slate-700 dark:bg-slate-950" placeholder="Eleza mabadiliko"></label>
+        <button type="submit" class="h-11 self-end rounded-[10px] bg-blue-700 px-5 font-bold text-white xl:col-start-5">Hifadhi</button>
+    </form>
+</section>
+<div class="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
+    <x-chart-card title="Stoo kwa kategoria" class="xl:col-span-5"><div class="h-64"><canvas id="stockCategoryChart"></canvas></div></x-chart-card>
+    <section class="rounded-[12px] border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 xl:col-span-7">
+        <div x-data="{tab:'fast'}" class="h-full"><div class="flex gap-2"><button type="button" @click="tab='fast'" :class="tab==='fast'?'bg-blue-700 text-white':'bg-slate-100 dark:bg-slate-800'" class="rounded-[10px] px-3 py-2 text-sm font-bold">Inatembea kwa kasi</button><button type="button" @click="tab='slow'" :class="tab==='slow'?'bg-blue-700 text-white':'bg-slate-100 dark:bg-slate-800'" class="rounded-[10px] px-3 py-2 text-sm font-bold">Haitembei</button></div>
+        <div x-show="tab==='fast'" class="mt-4 space-y-3">@forelse($fastMovers as $product)<div class="flex items-center justify-between rounded-[10px] bg-slate-50 px-3 py-3 dark:bg-slate-800"><b>{{ $product->name }}</b><span class="text-sm text-green-700">{{ number_format($product->quantity) }} vilivuzwa</span></div>@empty<x-empty-state/>@endforelse</div>
+        <div x-show="tab==='slow'" class="mt-4 space-y-3">@forelse($slowMovers as $product)<div class="flex items-center justify-between rounded-[10px] bg-slate-50 px-3 py-3 dark:bg-slate-800"><b>{{ $product->name }}</b><span class="text-sm text-orange-700">Stoo {{ $product->stock }}</span></div>@empty<x-empty-state/>@endforelse</div></div>
+    </section>
+</div>
+<section id="movementHistory" class="mt-6 rounded-[12px] border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 class="font-display font-bold">Mwendo wa stoo wa hivi karibuni</h2><x-data-table class="mt-4"><thead class="text-slate-500"><tr><th class="border-b py-3 dark:border-slate-800">Muda</th><th class="border-b py-3 dark:border-slate-800">Bidhaa</th><th class="border-b py-3 dark:border-slate-800">Aina</th><th class="border-b py-3 text-right dark:border-slate-800">Idadi</th><th class="border-b py-3 text-right dark:border-slate-800">Salio</th><th class="border-b py-3 dark:border-slate-800">Mtumiaji</th></tr></thead><tbody>@forelse($movements as $movement)<tr class="border-b last:border-0 dark:border-slate-800"><td class="py-3">{{ $movement->created_at->format('d/m/Y H:i') }}</td><td class="font-bold">{{ $movement->product?->name }}</td><td><x-badge tone="{{ $movement->quantity>=0?'green':'red' }}">{{ $movement->type }}</x-badge></td><td class="text-right font-bold {{ $movement->quantity>=0?'text-green-700':'text-red-700' }}">{{ $movement->quantity>=0?'+':'' }}{{ $movement->quantity }}</td><td class="text-right">{{ $movement->balance_after }}</td><td>{{ $movement->user?->name ?? '—' }}</td></tr>@empty<tr><td colspan="6"><x-empty-state class="my-4"/></td></tr>@endforelse</tbody></x-data-table></section>
+<section class="mt-6 rounded-[12px] border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"><h2 class="font-display font-bold">Wasambazaji na manunuzi</h2><div class="mt-4 grid gap-3 md:grid-cols-2">@forelse($suppliers as $supplier)<div class="rounded-[10px] border border-slate-200 p-4 dark:border-slate-800"><div class="flex justify-between"><b>{{ $supplier->name }}</b><span class="text-xs text-slate-500">{{ $supplier->phone }}</span></div><div class="mt-3 space-y-2">@forelse($supplier->purchases as $purchase)<div class="flex justify-between text-sm"><span>{{ $purchase->reference }}</span><x-badge tone="{{ $purchase->status==='paid'?'green':'orange' }}">{{ $purchase->status }}</x-badge></div>@empty<p class="text-sm text-slate-500">Hakuna manunuzi ya hivi karibuni.</p>@endforelse</div></div>@empty<x-empty-state/>@endforelse</div></section>
+<script>document.addEventListener('DOMContentLoaded',()=>{new Chart(document.getElementById('stockCategoryChart'),{type:'bar',data:{labels:@json($categoryStock->pluck('name')),datasets:[{data:@json($categoryStock->pluck('stock')),backgroundColor:'#1D4ED8',borderRadius:6}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'rgba(148,163,184,.18)'}}}}})});</script>
+@endsection

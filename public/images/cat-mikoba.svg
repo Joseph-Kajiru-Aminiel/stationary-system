@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" fill="none">
+  <rect width="400" height="400" fill="#FFF4E0"/>
+  <ellipse cx="200" cy="332" rx="105" ry="18" fill="#E5D3B3" opacity="0.55"/>
+  <!-- Top handle -->
+  <path d="M168 106 C168 78, 232 78, 232 106" stroke="#1E3A8A" stroke-width="14" stroke-linecap="round"/>
+  <!-- Backpack main body -->
+  <rect x="110" y="104" width="180" height="220" rx="44" fill="#1E40AF"/>
+  <!-- Side pockets -->
+  <rect x="96" y="218" width="24" height="74" rx="10" fill="#1E3A8A"/>
+  <rect x="280" y="218" width="24" height="74" rx="10" fill="#1E3A8A"/>
+  <!-- Front flap & zipper accent -->
+  <path d="M118 178 H282" stroke="#E8F0FE" stroke-width="4" stroke-dasharray="6 6"/>
+  <rect x="134" y="206" width="132" height="92" rx="20" fill="#1E3A8A"/>
+  <rect x="154" y="226" width="92" height="6" rx="3" fill="#F59E0B"/>
+  <rect x="184" y="142" width="32" height="20" rx="5" fill="#F59E0B"/>
+</svg>

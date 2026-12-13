@@ -1,0 +1,6 @@
+@extends('admin.layout')
+@section('title','Bidhaa')
+@section('content')
+<div class="flex items-center justify-between"><h1 class="text-3xl font-black">Bidhaa</h1><a href="{{ route('admin.bidhaa.create') }}" class="rounded-xl bg-blue-700 px-4 py-3 font-bold text-white">+ Ongeza bidhaa</a></div>
+<div class="mt-6 overflow-x-auto rounded-2xl border bg-white"><table class="w-full text-left text-sm"><thead class="border-b"><tr><th class="p-4">SKU</th><th>Bidhaa</th><th>Kategoria</th><th>Bei</th><th>Stoo</th><th></th></tr></thead><tbody>@foreach($products as $product)<tr class="border-b"><td class="p-4">{{ $product->sku }}</td><td class="font-bold">{{ $product->name }}</td><td>{{ $product->category->name }}</td><td>Tsh {{ number_format($product->sell_price) }}</td><td><span class="{{ $product->stock<=$product->low_stock_alert?'text-red-600':'text-green-600' }}">{{ $product->stock }}</span></td><td class="space-x-2"><a class="text-blue-700" href="{{ route('admin.bidhaa.edit',$product) }}">Hariri</a><form class="inline" method="POST" action="{{ route('admin.bidhaa.destroy',$product) }}">@csrf @method('DELETE')<button class="text-red-600">Futa</button></form></td></tr>@endforeach</tbody></table></div><div class="mt-5">{{ $products->links() }}</div>
+@endsection
