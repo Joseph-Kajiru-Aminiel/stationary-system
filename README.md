@@ -1,107 +1,113 @@
-# JK Developer Stationary
+# JK Stationary System
 
-Mfumo wa Laravel wa duka la vifaa vya shule/ofisi. Una website ya umma, kikapu na oda, pamoja na paneli za Admin, Cashier na Stock Keeper.
+A complete business management system and online storefront for a stationery shop, built with Laravel. It combines a public shop where customers can browse, order and track purchases with an internal panel for admins, cashiers and stock keepers.
 
-## Mahitaji
+## Features
 
-- PHP 8.3+ na Composer
-- MySQL 8+ (au SQLite kwa majaribio ya ndani)
-- Node.js na npm
-- Extensions za PHP: `pdo_mysql`, `mbstring`, `openssl`, `xml`, `curl`, `zip`, `gd` na `fileinfo`
+### Public storefront
+- Home page with categories, best sellers and promotional banners
+- Product catalogue with product detail pages
+- Shopping cart and checkout
+- Order tracking
+- About, Services and Contact pages
+- SEO-ready (sitemap and robots.txt)
 
-## Usakinishaji wa ndani (Windows/Laragon)
+### Admin panel
+- Dashboard with sales and stock statistics and charts
+- Product management (images, SKU, buying and selling prices, stock, minimum stock, offers)
+- Order management with PDF order documents
+- Staff user management (activate or deactivate accounts, forced password change on first login)
+- Shop settings
 
-```powershell
-cd "C:\Users\JOSEPH KAJIRU\jk developer\stationary"
+### Cashier panel
+- Point-of-sale workflow for recording sales
+- Payment recording
+- Customer debts tracking
+
+### Stock panel
+- Stock levels and stock movements
+- Purchases from suppliers
+- Low-stock notifications
+
+### Security and auditing
+- Role-based access control (admin, cashier, stock) using Spatie Laravel Permission
+- Policies for products, sales and stock
+- Audit log of important actions
+- Middleware that blocks inactive staff and enforces password change
+
+## Tech Stack
+
+- Laravel (PHP)
+- MySQL
+- Laravel Breeze (Blade)
+- Tailwind CSS and Vite
+- Spatie Laravel Permission
+- Swahili language files (`lang/sw`)
+
+## Getting Started
+
+### Requirements
+
+- PHP 8.2 or higher
+- Composer
+- MySQL
+- Node.js and npm
+
+### Installation
+
+```bash
+git clone https://github.com/Joseph-Kajiru-Aminiel/stationary-system.git
+cd stationary-system
 composer install
 npm install
-Copy-Item .env.example .env
+cp .env.example .env
 php artisan key:generate
 ```
 
-Weka taarifa za MySQL ndani ya `.env`:
+Set your database details in `.env`:
 
-```dotenv
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
+```env
 DB_DATABASE=stationary
 DB_USERNAME=root
 DB_PASSWORD=
-QUEUE_CONNECTION=database
 ```
 
-Kisha endesha:
+Then run:
 
-```powershell
+```bash
 php artisan migrate --seed
-php artisan storage:link
 npm run build
 php artisan serve
 ```
 
-Fungua `http://127.0.0.1:8000`. `php artisan migrate:fresh --seed` hufuta data yote ya database kabla ya kuijenga upya; itumie kwenye database ya majaribio tu na hakikisha una backup.
+Open `http://127.0.0.1:8000` in your browser.
 
-## Akaunti za majaribio
+### Running tests
 
-Baada ya `php artisan migrate --seed`:
-
-| Jukumu | Barua pepe | Nenosiri la muda |
-|---|---|---|
-| Admin | `admin@stationary.test` | `Password@123` |
-| Cashier | `cashier@stationary.test` | `Password@123` |
-| Stock Keeper | `stock@stationary.test` | `Password@123` |
-
-Ingia kupitia `/login`. Akaunti hizi zinahitaji kubadilisha nenosiri mara ya kwanza. Usajili wa umma umezimwa. Admin anaongeza au kusimamisha wafanyakazi kupitia `/admin/users`.
-
-## Taarifa za duka na SMS
-
-1. Ingia kama Admin na fungua **Settings → Taarifa za Duka** (`/admin/settings/store`).
-2. Badilisha jina, anwani, simu/WhatsApp na saa za kazi za mfano kwa taarifa sahihi kabla ya kuchapisha tovuti.
-3. Kwenye **Notifications na SMS** (`/admin/settings/notifications`), chagua Beem au NextSMS na weka API key. Key huhifadhiwa ikiwa imesimbwa kwa njia fiche na haionyeshwi tena kwenye ukurasa.
-
-Kwa sasa ukurasa huhifadhi mipangilio ya provider na violezo; muunganisho wa kutuma SMS kiotomatiki haujaunganishwa bado. Usitumie SMS notifications kama huduma inayofanya kazi hadi provider integration na queue worker vimeongezwa na kujaribiwa.
-
-## Majaribio na build
-
-```powershell
+```bash
 php artisan test
-npm run build
 ```
 
-## cPanel
+## User Roles
 
-1. Chagua PHP 8.3+, tengeneza MySQL database na user mwenye ruhusa.
-2. Pakia Laravel app nje ya `public_html`; weka document root ya domain kwenye folda `public`.
-3. Jaza `.env` kwa database, `APP_URL`, `APP_KEY`, mail, cache na queue.
-4. Kutoka terminal ya cPanel:
+| Role | Access |
+|------|--------|
+| Admin | Full access: dashboard, products, orders, staff, settings |
+| Cashier | Sales, payments and customer debts |
+| Stock | Stock levels, movements and purchases |
 
-```bash
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-php artisan migrate --force
-php artisan storage:link
-php artisan optimize
-```
+See [ROLES.md](ROLES.md) for the full permission matrix.
 
-Usitumie `migrate:fresh` kwenye production. Weka SSL, ruhusa za `storage`/`bootstrap/cache`, cron kwa scheduler, na backup ya MySQL kabla ya migration.
+## Demo Accounts
 
-## VPS (Nginx)
+Demo accounts are created by the database seeder. Check `database/seeders/DatabaseSeeder.php` for the emails, and change all default passwords before using the system in production.
 
-Sakinisha PHP-FPM 8.3, MySQL, Composer, Node.js na Nginx. Kisha:
+## Screenshots
 
-```bash
-composer install --no-dev --optimize-autoloader
-npm ci && npm run build
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --force
-php artisan storage:link
-php artisan optimize
-```
+_Add screenshots here: storefront home, product page, admin dashboard, cashier panel._
 
-Nginx document root iwe `<project>/public`; weka PHP-FPM, TLS, firewall, supervisor kwa queue workers pale zinapotumika, na backup yenye majaribio ya kurejesha data.
+## Author
 
-## Upeo uliobaki kabla ya matumizi ya uzalishaji
-
-Menyu na baadhi ya kurasa za ripoti/operesheni bado ni muhtasari au nafasi ya kuunganisha. SMS halisi, 2FA, backup UI, return approvals, stock-take approvals, cash-shift reconciliation, malipo ya gateway, import/export kamili ya Excel/PDF, huduma za printing za kupakia faili na ubadilishaji halisi wa Kiswahili/English vinahitaji kukamilishwa na kupimwa kabla ya kutegemea mfumo kwa shughuli hizo.
+**Joseph Kajiru Aminiel** (Jk_developer)
+GitHub: [Joseph-Kajiru-Aminiel](https://github.com/Joseph-Kajiru-Aminiel)
+Email: josephkajiru44@gmail.com
